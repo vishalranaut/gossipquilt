@@ -45,3 +45,15 @@ func TestMergeOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestDuplicateHeartbeatDoesNotResetClock(t *testing.T) {
+	p := New()
+	beat := []Record{{"x", 1, 1, Alive}}
+	for i, want := range []State{Alive, Alive, Suspect, Suspect, Suspect, Dead} {
+		p.Merge(beat)
+		p.Tick()
+		if got := p.Digest(); len(got) != 1 || got[0].State != want {
+			t.Fatalf("tick %d: got %v, want state %v", i+1, got, want)
+		}
+	}
+}
